@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}ShopEase{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'ecommerce_app/css/style.css' %}" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{% url 'ecommerce_app:product_list' %}" class="brand">ShopEase</a>
+      <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-label="Toggle menu">☰</button>
+      <nav class="nav-links" id="navLinks">
+        <a href="{% url 'ecommerce_app:product_list' %}" class="nav-link">Shop</a>
+        <a href="{% url 'ecommerce_app:cart_detail' %}" class="nav-link">
+          Cart <span class="cart-badge">{{ cart_count|default:0 }}</span>
+        </a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'ecommerce_app:manage_products' %}" class="nav-link">Manage Catalog</a>
+          <span class="nav-link">Hi, {{ user.username }}</span>
+          <form method="post" action="{% url 'ecommerce_app:logout' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline btn-sm">Sign Out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'ecommerce_app:login' %}" class="nav-link">Sign In</a>
+          <a href="{% url 'ecommerce_app:signup' %}" class="btn btn-primary btn-sm">Sign Up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">
+            <span>{{ message }}</span>
+            <button type="button" class="alert-close" aria-label="Close">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">Ecommerce_Site &bull; Built with Django</div>
+  </footer>
+
+  <script src="{% static 'ecommerce_app/js/app.js' %}"></script>
+</body>
+</html>

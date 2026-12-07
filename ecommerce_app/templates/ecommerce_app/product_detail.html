@@ -1,0 +1,47 @@
+{% extends "ecommerce_app/base.html" %}
+{% block title %}{{ product.name }} | ShopEase{% endblock %}
+
+{% block content %}
+  <div class="detail-grid">
+    <div class="detail-img">
+      {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.name }}" />
+      {% else %}
+        <span style="color: var(--muted);">No Image Available</span>
+      {% endif %}
+    </div>
+
+    <div>
+      <span class="card-meta">{{ product.category.name }}</span>
+      <h1 class="page-title" style="margin: 0.35rem 0;">{{ product.name }}</h1>
+      <div class="card-price" style="font-size: 1.45rem; margin-bottom: 1rem;">${{ product.price }}</div>
+      <p style="color: var(--muted); margin-bottom: 1rem;">{{ product.description|default:"No description provided." }}</p>
+      <p style="margin-bottom: 1.25rem;">
+        <strong>Availability:</strong>
+        {% if product.in_stock %}
+          <span style="color: var(--success);">In Stock ({{ product.stock }} available)</span>
+        {% else %}
+          <span style="color: var(--danger);">Out of Stock</span>
+        {% endif %}
+      </p>
+
+      {% if product.in_stock %}
+        <form method="post" action="{% url 'ecommerce_app:cart_add' product.pk %}" style="display:flex; gap:0.6rem; align-items:center; max-width:260px;">
+          {% csrf_token %}
+          <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" style="width:85px;" />
+          <button type="submit" class="btn btn-primary">Add to Cart</button>
+        </form>
+      {% endif %}
+
+      {% if user.is_authenticated %}
+        <div class="card-actions" style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+          <a href="{% url 'ecommerce_app:product_update' product.pk %}" class="btn btn-outline btn-sm">Edit Product</a>
+          <form method="post" action="{% url 'ecommerce_app:product_delete' product.pk %}" data-confirm="Delete '{{ product.name }}'?">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

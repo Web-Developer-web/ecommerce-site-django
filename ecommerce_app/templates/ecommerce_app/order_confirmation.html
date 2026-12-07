@@ -1,0 +1,23 @@
+{% extends "ecommerce_app/base.html" %}
+{% block title %}Order #{{ order.pk }} Confirmed | ShopEase{% endblock %}
+
+{% block content %}
+  <div class="form-card">
+    <h1 class="page-title" style="margin-bottom: 0.5rem;">Order #{{ order.pk }} Confirmed</h1>
+    <p style="color: var(--muted); margin-bottom: 1.25rem;">Thank you, {{ order.full_name }}. Status: <strong>{{ order.get_status_display }}</strong>.</p>
+
+    {% for item in order.items.all %}
+      <div class="summary-row">
+        <span>{{ item.quantity }} &times; {{ item.product_name }}</span>
+        <span>${{ item.line_total }}</span>
+      </div>
+    {% endfor %}
+
+    <div class="summary-total">
+      <span>Total Paid / Due</span>
+      <span>${{ order.total_price }}</span>
+    </div>
+
+    <a href="{% url 'ecommerce_app:product_list' %}" class="btn btn-primary" style="margin-top: 1.5rem;">Back to Store</a>
+  </div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "ecommerce_app/base.html" %}
+{% block title %}Manage Catalog | ShopEase{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1 class="page-title">Manage Products &amp; Categories</h1>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+      <a href="{% url 'ecommerce_app:category_create' %}" class="btn btn-outline btn-sm">+ Add Category</a>
+      <a href="{% url 'ecommerce_app:product_create' %}" class="btn btn-primary btn-sm">+ Add Product</a>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Category</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+          <tr>
+            <td><a href="{% url 'ecommerce_app:product_detail' product.slug %}"><strong>{{ product.name }}</strong></a></td>
+            <td>{{ product.category.name }}</td>
+            <td>${{ product.price }}</td>
+            <td>{{ product.stock }}</td>
+            <td>{% if product.is_available %}Active{% else %}Hidden{% endif %}</td>
+            <td>
+              <div style="display:flex; gap:0.4rem;">
+                <a href="{% url 'ecommerce_app:product_update' product.pk %}" class="btn btn-outline btn-sm">Edit</a>
+                <form method="post" action="{% url 'ecommerce_app:product_delete' product.pk %}" data-confirm="Delete '{{ product.name }}'?">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">No products yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
